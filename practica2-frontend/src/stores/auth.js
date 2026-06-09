@@ -14,7 +14,8 @@ export const useAuthStore = defineStore('auth', {
   },
   actions: {
     async register(data) {
-      const response = await axios.post('http://localhost:8000/api/register', data)
+      // ✅ Actualizado a /api/v1/register
+      const response = await axios.post('http://localhost:8000/api/v1/register', data)
       this.token = response.data.token
       this.user = response.data.user
       // Guardamos los permisos con validación
@@ -22,7 +23,8 @@ export const useAuthStore = defineStore('auth', {
       localStorage.setItem('token', response.data.token)
     },
     async login(credentials) {
-      const response = await axios.post('http://localhost:8000/api/login', credentials)
+      // ✅ Actualizado a /api/v1/login
+      const response = await axios.post('http://localhost:8000/api/v1/login', credentials)
       this.token = response.data.token
       this.user = response.data.user
       // Guardamos los permisos con validación
@@ -31,7 +33,8 @@ export const useAuthStore = defineStore('auth', {
     },
     async logout() {
       try {
-        await axios.post('http://localhost:8000/api/logout', {}, {
+        // ✅ Actualizado a /api/v1/logout
+        await axios.post('http://localhost:8000/api/v1/logout', {}, {
           headers: { Authorization: `Bearer ${this.token}` }
         })
       } catch (error) {
@@ -46,8 +49,8 @@ export const useAuthStore = defineStore('auth', {
     },
     async fetchUser() {
       try {
-        // Aquí consumimos el endpoint que ahora devuelve el rol y los permisos
-        const response = await axios.get('http://localhost:8000/api/me')
+        // ✅ Actualizado a /api/v1/me
+        const response = await axios.get('http://localhost:8000/api/v1/me')
         this.user = response.data
         // Guardamos los permisos que nos envía Laravel con su valor por defecto de seguridad
         this.permisos = response.data.permisos || { crear: false, editar: false, eliminar: false }

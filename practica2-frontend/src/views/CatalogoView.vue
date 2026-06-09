@@ -18,10 +18,17 @@ const resultado = ref({ data: [], meta: {} })
 const categorias = ref([])
 const cargando = ref(false)
 
-// Cargamos categorías (esto se queda igual)
+// Cargamos categorías
 onMounted(async () => {
   try {
-    const resCat = await axios.get('http://localhost:8000/api/categorias')
+    const token = localStorage.getItem('token'); // Ojo: pon el nombre exacto con el que guardas tu token
+    
+    // Se la enviamos al cadenero de Laravel
+    const resCat = await axios.get('http://localhost:8000/api/v1/categorias', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
     categorias.value = resCat.data.data
   } catch (error) {
     console.error('Error al cargar categorías:', error)
@@ -32,7 +39,12 @@ onMounted(async () => {
 const cargarProductos = async () => {
   cargando.value = true 
   try {
-    const { data } = await axios.get('http://localhost:8000/api/productos', { 
+    const token = localStorage.getItem('token'); 
+    
+    const { data } = await axios.get('http://localhost:8000/api/v1/productos', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
       params: {
         busqueda:     filtros.busqueda, 
         categoria_id: filtros.categoria_id, 

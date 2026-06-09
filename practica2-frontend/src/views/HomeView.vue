@@ -6,7 +6,7 @@ const ultimosProductos = ref([])
 
 onMounted(async () => {
   try {
-    const res = await axios.get('http://localhost:8000/api/productos')
+    const res = await axios.get('http://localhost:8000/api/v1/productos')
     // Extraemos solo los últimos 3 productos del arreglo [cite: 171]
     ultimosProductos.value = res.data.slice(-3)
   } catch (error) {
