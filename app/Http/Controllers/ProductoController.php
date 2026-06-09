@@ -9,14 +9,18 @@ use Illuminate\Support\Facades\Storage; // <-- Importación necesaria para borra
 use App\Http\Requests\StoreProductoRequest;
 use App\Http\Requests\UpdateProductoRequest; // <-- Importamos el Form Request para actualizar
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // <-- 1. Agregamos esta línea aquí arriba
+use OpenApi\Attributes as OA;
 
 class ProductoController extends Controller
 {
     use AuthorizesRequests; // <-- 2. Agregamos el trait dentro de la clase
 
-    /**
-     * Display a listing of the resource.
-     */
+    #[OA\Get(
+        path: "/api/v1/productos",
+        summary: "Listar todos los productos",
+        tags: ["Productos"]
+    )]
+    #[OA\Response(response: 200, description: "Lista paginada de productos")]
     public function index(Request $request) 
     {
         $productos = Producto::with('categoria')
@@ -30,9 +34,26 @@ class ProductoController extends Controller
         return ProductoResource::collection($productos);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    #[OA\Post(
+        path: "/api/v1/productos",
+        summary: "Crear un nuevo producto",
+        tags: ["Productos"]
+    )]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(
+            required: ["nombre", "precio", "stock", "categoria_id"],
+            properties: [
+                new OA\Property(property: "nombre", type: "string", example: "Laptop Gamer"),
+                new OA\Property(property: "descripcion", type: "string", example: "Potente laptop de 16GB RAM"),
+                new OA\Property(property: "precio", type: "number", format: "float", example: 15000.50),
+                new OA\Property(property: "stock", type: "integer", example: 10),
+                new OA\Property(property: "categoria_id", type: "integer", example: 1)
+            ]
+        )
+    )]
+    #[OA\Response(response: 201, description: "Producto creado exitosamente")]
+    #[OA\Response(response: 422, description: "Error de validación en los campos")]
     public function store(StoreProductoRequest $request) 
     {
         $this->authorize('create', Producto::class); // Protege la creación
@@ -53,18 +74,49 @@ class ProductoController extends Controller
         return new ProductoResource($producto); 
     }
 
-    /**
-     * Display the specified resource.
-     */
+    #[OA\Get(
+        path: "/api/v1/productos/{id}",
+        summary: "Obtener un producto específico",
+        tags: ["Productos"]
+    )]
+    #[OA\Parameter(
+        name: "id",
+        in: "path",
+        required: true,
+        description: "ID del producto",
+        schema: new OA\Schema(type: "integer")
+    )]
+    #[OA\Response(response: 200, description: "Detalles del producto")]
+    #[OA\Response(response: 404, description: "Producto no encontrado")]
     public function show($id)
     {
         $producto = Producto::findOrFail($id);
         return new ProductoResource($producto); // Aplica el mismo filtro
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    #[OA\Put(
+        path: "/api/v1/productos/{id}",
+        summary: "Actualizar un producto existente",
+        tags: ["Productos"]
+    )]
+    #[OA\Parameter(
+        name: "id",
+        in: "path",
+        required: true,
+        description: "ID del producto a actualizar",
+        schema: new OA\Schema(type: "integer")
+    )]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: "precio", type: "number", format: "float", example: 14500.00),
+                new OA\Property(property: "stock", type: "integer", example: 5)
+            ]
+        )
+    )]
+    #[OA\Response(response: 200, description: "Producto actualizado correctamente")]
+    #[OA\Response(response: 404, description: "Producto no encontrado")]
     public function update(UpdateProductoRequest $request, $id) // <-- Usamos UpdateProductoRequest
     {
         $producto = Producto::findOrFail($id);
@@ -89,9 +141,20 @@ class ProductoController extends Controller
         return new ProductoResource($producto);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    #[OA\Delete(
+        path: "/api/v1/productos/{id}",
+        summary: "Eliminar un producto",
+        tags: ["Productos"]
+    )]
+    #[OA\Parameter(
+        name: "id",
+        in: "path",
+        required: true,
+        description: "ID del producto a eliminar",
+        schema: new OA\Schema(type: "integer")
+    )]
+    #[OA\Response(response: 200, description: "Producto eliminado")]
+    #[OA\Response(response: 404, description: "Producto no encontrado")]
     public function destroy(string $id)
     {
         $producto = Producto::findOrFail($id);

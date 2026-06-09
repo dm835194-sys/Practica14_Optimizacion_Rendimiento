@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate; // <-- ¡Importante agregar esta línea!
+use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
@@ -29,7 +30,33 @@ class AuthController extends Controller
         return response()->json(['token' => $token, 'user' => $user], 201);
     }
 
-    // Verifica credenciales y retorna token
+    
+    #[OA\Post(
+        path: "/api/v1/login",
+        summary: "Iniciar sesión",
+        tags: ["Autenticación"]
+    )]
+    #[OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(
+            required: ["email", "password"],
+            properties: [
+                new OA\Property(property: "email", type: "string", example: "admin@test.com"),
+                new OA\Property(property: "password", type: "string", example: "password123")
+            ]
+        )
+    )]
+    #[OA\Response(
+        response: 200,
+        description: "Login exitoso",
+        content: new OA\JsonContent(
+            properties: [
+                new OA\Property(property: "token", type: "string"),
+                new OA\Property(property: "user", type: "object")
+            ]
+        )
+    )]
+    #[OA\Response(response: 401, description: "Credenciales incorrectas")]
     public function login(Request $request) {
         $request->validate([
             'email' => 'required|email',
